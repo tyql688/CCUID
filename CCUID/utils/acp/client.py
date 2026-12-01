@@ -5,16 +5,16 @@ from typing import NoReturn, Protocol
 
 from acp import Agent, Client, RequestPermissionResponse
 from acp.schema import (
+    AuthAccount,
     EnvVariable,
     DeniedOutcome,
     AllowedOutcome,
     ToolCallUpdate,
     ElicitationMode,
     PermissionOption,
-    ConnectMcpResponse,
+    MessageMcpResponse,
     KillTerminalResponse,
     ReadTextFileResponse,
-    DisconnectMcpResponse,
     WriteTextFileResponse,
     CreateTerminalResponse,
     TerminalOutputResponse,
@@ -176,29 +176,25 @@ class ACPClient(Client):
     ) -> None:
         _disabled("elicitation")
 
-    async def connect_mcp(self, server_id: str, **_: object) -> ConnectMcpResponse:
-        _disabled("mcp")
-
-    async def disconnect_mcp(self, connection_id: str, **_: object) -> DisconnectMcpResponse:
-        _disabled("mcp")
-
     async def mcp_message(
         self,
-        connection_id: str,
+        server_id: str,
+        request_id: str,
         method: str,
         params: dict[str, object] | None = None,
+        session_id: str | None = None,
+        tool_call_id: str | None = None,
         **_: object,
-    ) -> object:
+    ) -> MessageMcpResponse:
         _disabled("mcp")
 
-    async def notify_mcp(
+    async def auth_status_update(
         self,
-        connection_id: str,
-        method: str,
-        params: dict[str, object] | None = None,
+        state: str,
+        accounts: list[AuthAccount] | None = None,
         **_: object,
     ) -> None:
-        _disabled("mcp")
+        return None
 
     async def ext_method(self, method: str, params: dict[str, object]) -> dict[str, object]:
         _disabled(f"extension method: {method}")

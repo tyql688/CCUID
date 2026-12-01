@@ -96,9 +96,9 @@
         "need_admin": false
       },
       {
-        "name": "切换到gemini",
-        "desc": "切到gemini engine",
-        "eg": "eng gemini",
+        "name": "切换 agy 引擎",
+        "desc": "使用 Antigravity CLI 对话",
+        "eg": "eng agy",
         "need_ck": false,
         "need_sk": false,
         "need_admin": false

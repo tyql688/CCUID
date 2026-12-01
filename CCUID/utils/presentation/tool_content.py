@@ -6,6 +6,7 @@ from acp.schema import (
     ImageContentBlock,
     ResourceContentBlock,
     ContentToolCallContent,
+    ToolCallContentSession,
     FileEditToolCallContent,
     TerminalToolCallContent,
     EmbeddedResourceContentBlock,
@@ -13,7 +14,8 @@ from acp.schema import (
 
 
 def summarize_tool_content(
-    content: list[ContentToolCallContent | FileEditToolCallContent | TerminalToolCallContent] | None,
+    content: list[ContentToolCallContent | FileEditToolCallContent | TerminalToolCallContent | ToolCallContentSession]
+    | None,
 ) -> str | None:
     """Convert ToolCallUpdate.content into a display summary without dropping user-visible text."""
     if not content:
@@ -26,6 +28,8 @@ def summarize_tool_content(
             parts.append(f"diff {item.path} -{old_lines}/+{new_lines}")
         elif isinstance(item, TerminalToolCallContent):
             parts.append(f"terminal #{item.terminal_id}")
+        elif isinstance(item, ToolCallContentSession):
+            parts.append(f"session {item.session_id}")
         elif isinstance(item, ContentToolCallContent):
             inner = item.content
             if isinstance(inner, TextContentBlock):

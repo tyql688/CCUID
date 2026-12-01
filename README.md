@@ -3,7 +3,7 @@
 <p align="center">
   <a href="https://github.com/tyql688/CCUID"><img src="ICON.png" width="256" height="256" alt="CCUID"></a>
 </p>
-<h1 align="center">CCUID 1.1.0</h1>
+<h1 align="center">CCUID 1.2.0</h1>
 <h4 align="center">把 cli coding agents 装进 gscore</h4>
 <div align="center">
   <a href="https://docs.sayu-bot.com/" target="_blank">安装文档</a> &nbsp;·&nbsp;
@@ -26,15 +26,15 @@ CCUID 会按 agent 声明的 ACP capability 传入图片和语音，也能把 ag
 
 ## 支持的 engines
 
-| Engine     | 启动命令                                              | 安装/登录                                                                                                                                                       |
-| ---------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `claude`   | `npx -y @agentclientprotocol/claude-agent-acp@0.84.0` | [claude-agent-acp](https://github.com/agentclientprotocol/claude-agent-acp)；先执行 Claude CLI 登录                                                             |
-| `codex`    | `npx -y @agentclientprotocol/codex-acp@2.0.1`         | [codex-acp](https://github.com/agentclientprotocol/codex-acp)                                                                                                   |
-| `cursor`   | `cursor-agent acp`                                    | [cursor CLI](https://docs.cursor.com/cli/installation)                                                                                                          |
-| `opencode` | `opencode acp`                                        | [opencode](https://opencode.ai/docs/acp/)                                                                                                                       |
-| `kimi`     | `kimi acp`                                            | [Kimi Code CLI](https://moonshotai.github.io/kimi-code/) / [Kimi CLI](https://moonshotai.github.io/kimi-cli/en/guides/getting-started.html)（二选一，不能共存） |
-| `gemini`   | `gemini --acp`                                        | [Gemini CLI ACP mode](https://geminicli.com/docs/cli/acp-mode/)                                                                                                 |
-| `grok`     | `grok agent stdio`                                    | [Grok CLI](https://x.ai/cli)                                                                                                                                    |
+| Engine     | 启动命令                                               | 安装/登录                                                                                                                                                       |
+| ---------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `claude`   | `npx -y @agentclientprotocol/claude-agent-acp@0.113.0` | [claude-agent-acp](https://github.com/agentclientprotocol/claude-agent-acp)；先执行 Claude CLI 登录                                                             |
+| `codex`    | `npx -y @agentclientprotocol/codex-acp@2.12.1`         | [codex-acp](https://github.com/agentclientprotocol/codex-acp)                                                                                                   |
+| `cursor`   | `cursor-agent acp`                                     | [cursor CLI](https://docs.cursor.com/cli/installation)                                                                                                          |
+| `opencode` | `opencode acp`                                         | [opencode](https://opencode.ai/docs/acp/)                                                                                                                       |
+| `kimi`     | `kimi acp`                                             | [Kimi Code CLI](https://moonshotai.github.io/kimi-code/) / [Kimi CLI](https://moonshotai.github.io/kimi-cli/en/guides/getting-started.html)（二选一，不能共存） |
+| `agy`      | `agy acp`                                              | [Antigravity CLI 1.5.0 及以上版本](https://antigravity.google/docs/cli/acp/)                                                                                    |
+| `grok`     | `grok agent stdio`                                     | [Grok CLI](https://x.ai/cli)                                                                                                                                    |
 
 ## 其他工具
 
@@ -43,7 +43,7 @@ CCUID 会按 agent 声明的 ACP capability 传入图片和语音，也能把 ag
 
 ## 安装
 
-需要 Python 3.11+、`agent-client-protocol>=1.0.0rc2,<2` 和已装好的 [gsuid_core](https://github.com/Genshin-bots/gsuid_core)。固定版 Claude / Codex ACP adapter 要求 Node.js 22+。
+需要 Python 3.11+、`agent-client-protocol>=1.1.0,<2` 和已装好的 [gsuid_core](https://github.com/Genshin-bots/gsuid_core)。固定版 Claude / Codex ACP adapter 要求 Node.js 22+。
 
 ```
 core安装插件CCUID
@@ -52,8 +52,8 @@ core安装插件CCUID
 重启 Core 即生效。Claude / Codex 走 npx，建议预拉固定版本避免冷启动：
 
 ```bash
-npx -y @agentclientprotocol/claude-agent-acp@0.84.0 --version
-npx -y @agentclientprotocol/codex-acp@2.0.1 --version
+npx -y @agentclientprotocol/claude-agent-acp@0.113.0 --version
+npx -y @agentclientprotocol/codex-acp@2.12.1 --version
 ```
 
 命令与配置项见 `cc帮助`。
@@ -62,7 +62,7 @@ npx -y @agentclientprotocol/codex-acp@2.0.1 --version
 
 - 首次使用前用对应 CLI 完成登录。
 - **装完 agent CLI 后必须重启 gscore**，并且要在**新开的终端**里启动——已经跑着的 gscore 读不到新 CLI 的 PATH，会让 `cc doctor` 误报 missing。
-- ⚠ Gemini CLI 2026-06-18 起对 Google One / 免费层用户停服；Antigravity CLI 暂不支持 ACP。
+- 使用 Antigravity CLI 前，以运行 GsCore 的账号执行 `agy acp --login`。登录后，在聊天中发送 `cc eng agy`。
 - 如需只让 agent CLI 走代理，在 CCUID 配置里设置：
 
   ```text

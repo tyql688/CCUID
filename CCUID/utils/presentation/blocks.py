@@ -2,13 +2,11 @@ from __future__ import annotations
 
 from typing import Literal
 from dataclasses import field, dataclass
-from urllib.parse import unquote, urlsplit
 
 from acp.schema import (
     PlanEntry,
     UsageUpdate,
     ToolCallStart,
-    PlanUpdateFile,
     AgentPlanUpdate,
     PlanUpdateItems,
     TextContentBlock,
@@ -21,7 +19,6 @@ from acp.schema import (
     ImageContentBlock,
     SessionInfoUpdate,
     ConfigOptionUpdate,
-    PlanUpdateMarkdown,
     AgentPlanContentUpdate,
     AgentPlanRemovedUpdate,
     AvailableCommandsUpdate,
@@ -32,6 +29,7 @@ from gsuid_core.logger import logger
 from ..render import ChatBlock, PlanBlock, ToolBlock, MediaBlock, PermissionBlock
 from .permission import permission_display, clean_permission_summary
 from ..acp.backend import PromptUsage
+from ..list_render import markdown_code
 from .tool_content import summarize_tool_content
 from ..acp.permission import PermissionEvent
 
@@ -120,21 +118,13 @@ def _fmt_plan_entries(entries: list[PlanEntry]) -> str:
 
 def _fmt_plan_content(ev: AgentPlanContentUpdate) -> PlanBlock:
     plan = ev.plan
+    heading = f"**Plan {markdown_code(plan.plan_id)}:**"
     if isinstance(plan, PlanUpdateItems):
-        body = f"**Plan `{plan.plan_id}`:**\n" + _fmt_plan_entries(plan.entries)
-    elif isinstance(plan, PlanUpdateMarkdown):
-        body = f"**Plan `{plan.plan_id}`:**\n\n{plan.content}"
-    elif isinstance(plan, PlanUpdateFile):
-        parsed = urlsplit(plan.uri)
-        if parsed.scheme == "file":
-            location = unquote(parsed.path)
-        elif parsed.scheme:
-            location = f"<{plan.uri}>"
-        else:
-            location = f"`{plan.uri}`"
-        body = f"**Plan `{plan.plan_id}` file:** {location}"
+        body = heading + "\n" + _fmt_plan_entries(plan.entries)
     else:
-        raise TypeError(f"unsupported ACP plan update: {type(plan).__name__}")
+        body = f"{heading}\n\n{plan.content}"
+        if plan.path:
+            body += f"\n\n{markdown_code(plan.path)}"
     return PlanBlock("plan", body, plan_id=plan.plan_id)
 
 
@@ -249,7 +239,7 @@ def _classify(
     if isinstance(ev, AgentPlanContentUpdate) and show_tools:
         return _fmt_plan_content(ev)
     if isinstance(ev, AgentPlanRemovedUpdate) and show_tools:
-        return PlanBlock("plan_removed", f"**Plan removed:** `{ev.plan_id}`", plan_id=ev.plan_id)
+        return PlanBlock("plan_removed", f"**Plan removed:** {markdown_code(ev.plan_id)}", plan_id=ev.plan_id)
     if isinstance(ev, CurrentModeUpdate) and show_tools:
         return ChatBlock("mode", ev.current_mode_id)
     if isinstance(ev, PermissionEvent):

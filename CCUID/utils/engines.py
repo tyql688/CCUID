@@ -17,14 +17,14 @@ ENGINE_SPECS: tuple[EngineSpec, ...] = (
     EngineSpec(
         "claude",
         "Claude Code",
-        ("npx", "-y", "@agentclientprotocol/claude-agent-acp@0.84.0"),
+        ("npx", "-y", "@agentclientprotocol/claude-agent-acp@0.113.0"),
         install_url="https://github.com/agentclientprotocol/claude-agent-acp",
         initial_mode_override=("bypassPermissions", "default"),
     ),
     EngineSpec(
         "codex",
         "Codex",
-        ("npx", "-y", "@agentclientprotocol/codex-acp@2.0.1"),
+        ("npx", "-y", "@agentclientprotocol/codex-acp@2.12.1"),
         install_url="https://github.com/agentclientprotocol/codex-acp",
     ),
     EngineSpec(
@@ -46,10 +46,10 @@ ENGINE_SPECS: tuple[EngineSpec, ...] = (
         install_url="https://moonshotai.github.io/kimi-code/",
     ),
     EngineSpec(
-        "gemini",
-        "Gemini CLI",
-        ("gemini", "--acp"),
-        install_url="https://geminicli.com/docs/cli/acp-mode/",
+        "agy",
+        "Antigravity CLI",
+        ("agy", "acp"),
+        install_url="https://antigravity.google/docs/cli/acp/",
     ),
     EngineSpec(
         "grok",

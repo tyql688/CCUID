@@ -11,9 +11,9 @@ from .render import ChatBlock, ImageContext, render_to_pngs, build_html_body, en
 from ..cc_config.cc_config import CCUIDConfig
 
 _LIST_IMAGE_MAX_WIDTH = 720
-_MARKDOWN_SPECIAL_RE = re.compile(r"([\\`*_{}\[\]()#+\-.!])")
+_MARKDOWN_SPECIAL_RE = re.compile(r"([\\`*_{}\[\]()#+\-.!]|:(?=//))")
 _BACKTICK_RUN_RE = re.compile(r"`+")
-_AUTOLINK_SCHEME_RE = re.compile(r"(?i)\b([a-z][a-z0-9+.-]{1,20})://")
+_URL_RE = re.compile(r"[a-z][a-z0-9+.-]*://\S+", re.IGNORECASE)
 
 
 @dataclass(slots=True, frozen=True)
@@ -29,29 +29,27 @@ class RecordItem:
     fields: tuple[RecordField, ...]
 
 
-def _plain_text(value: object | None) -> str:
-    text = "" if value is None else str(value)
-    if text == "":
-        return "-"
-    text = escape(text, quote=False).replace("\n", " / ")
-    return _AUTOLINK_SCHEME_RE.sub(r"\1:&#8203;//", text)
-
-
-def _md_text(value: object | None) -> str:
-    text = _plain_text(value)
-    text = _MARKDOWN_SPECIAL_RE.sub(r"\\\1", text)
-    return text.replace("|", "\\|")
-
-
-def _md_code(value: object | None) -> str:
-    text = _plain_text(value)
-    if text == "-":
-        return text
+def markdown_code(text: str) -> str:
     longest = max((len(m.group(0)) for m in _BACKTICK_RUN_RE.finditer(text)), default=0)
     fence = "`" * (longest + 1)
-    if text.startswith("`") or text.endswith("`"):
+    outer_spaces = text.startswith(" ") and text.endswith(" ") and not text.isspace()
+    if text.startswith("`") or text.endswith("`") or outer_spaces:
         text = f" {text} "
     return f"{fence}{text}{fence}"
+
+
+def _md_text(value: object | None, *, code: bool = False) -> str:
+    text = "" if value is None else str(value)
+    if text in ("", "-"):
+        return "-"
+    text = text.replace("\n", " / ")
+    if code:
+        return markdown_code(text)
+    if _URL_RE.fullmatch(text):
+        text = markdown_code(text)
+    else:
+        text = _MARKDOWN_SPECIAL_RE.sub(r"\\\1", escape(text, quote=False))
+    return text.replace("|", "\\|")
 
 
 def markdown_table(headers: list[str], rows: list[list[object | None]]) -> str:
@@ -66,7 +64,7 @@ def markdown_records(title: str, records: list[RecordItem], *, footer: str | Non
     for record in records:
         lines.append(f"### {_md_text(record.title)}")
         for field in record.fields:
-            value = _md_code(field.value) if field.code else _md_text(field.value)
+            value = _md_text(field.value, code=field.code)
             lines.append(f"- **{_md_text(field.label)}**：{value}")
         lines.append("")
     if footer:
